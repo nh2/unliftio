@@ -340,7 +340,11 @@ evaluateDeep = (evaluate $!!)
 -- For more information, please see <https://github.com/fpco/safe-exceptions/issues/3>.
 --
 -- @since 0.1.0.0
-bracket :: MonadUnliftIO m => m a -> (a -> m b) -> (a -> m c) -> m c
+#if MIN_VERSION_base(4,9,0)
+bracket :: (HasCallStack, MonadUnliftIO m) => m a -> (a -> m b) -> (a -> m c) -> m c
+#else
+bracket :: (MonadUnliftIO m) => m a -> (a -> m b) -> (a -> m c) -> m c
+#endif
 bracket before after thing = withRunInIO $ \run -> EUnsafe.mask $ \restore -> do
   x <- run before
   res1 <- EUnsafe.try $ restore $ run $ thing x
